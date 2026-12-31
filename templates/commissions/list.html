@@ -1,0 +1,20 @@
+{% extends "_crud_list.html" %}
+{% from "_macros.html" import kpi %}
+{% block above %}
+<div class="row g-3 mb-3">
+  <div class="col-md-4">{{ kpi('Total commissions', totals.total|money, 'percent') }}</div>
+  <div class="col-md-4">{{ kpi('Pending payout', totals.pending|money, 'hourglass-split', True) }}</div>
+  <div class="col-md-4">{{ kpi('Paid out', totals.paid|money, 'cash-stack') }}</div>
+</div>
+<div class="row g-3 mb-3">
+  <div class="col-lg-6"><div class="card"><div class="card-header bg-white fw-semibold">By agent</div><div class="table-responsive"><table class="table table-sm mb-0">
+    <thead><tr><th>Agent</th><th>Deals</th><th>Pending</th><th>Paid</th><th>Total</th></tr></thead><tbody>
+    {% for r in by_agent %}<tr><td>{{ r.full_name }}</td><td>{{ r.deals }}</td><td>{{ r.pending|money }}</td><td>{{ r.paid|money }}</td><td class="fw-semibold">{{ r.total|money }}</td></tr>
+    {% else %}<tr><td colspan="5" class="text-muted">No commissions yet.</td></tr>{% endfor %}</tbody></table></div></div></div>
+  <div class="col-lg-6"><div class="card"><div class="card-header bg-white fw-semibold">By month</div><div class="table-responsive"><table class="table table-sm mb-0">
+    <thead><tr><th>Month</th><th>Deals</th><th>Paid</th><th>Total</th></tr></thead><tbody>
+    {% for r in by_month[:8] %}<tr><td>{{ r.month }}</td><td>{{ r.deals }}</td><td>{{ r.paid|money }}</td><td class="fw-semibold">{{ r.total|money }}</td></tr>
+    {% else %}<tr><td colspan="4" class="text-muted">No commissions yet.</td></tr>{% endfor %}</tbody></table></div></div></div>
+</div>
+<h2 class="h6 text-muted">By transaction</h2>
+{% endblock %}

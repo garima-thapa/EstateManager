@@ -1,0 +1,5 @@
+{% extends "_txn_detail.html" %}
+{% block actions %}
+  <a class="btn btn-outline-primary" href="{{ url_for('sales.edit', item_id=sale.sale_id) }}"><i class="bi bi-pencil"></i> Edit</a>
+  {% if sale.sale_status == 'Completed' %}<form method="post" action="{{ url_for('sales.cancel', item_id=sale.sale_id) }}" data-confirm="Cancel this sale? The property returns to Available.">{{ csrf_field() }}<button class="btn btn-outline-warning"><i class="bi bi-x-circle"></i> Cancel sale</button></form>{% endif %}
+{% endblock %}

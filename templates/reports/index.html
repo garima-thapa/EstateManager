@@ -1,0 +1,25 @@
+{% extends "base.html" %}
+{% from "_macros.html" import field %}
+{% block title %}Reports{% endblock %}
+{% block head %}<script src="{{ url_for('vendor_plotly') }}"></script>{% endblock %}
+{% block content %}
+<div class="page-header d-flex flex-wrap justify-content-between align-items-center gap-2 mb-3">
+  <div><h1 class="mb-0">Reports</h1><p class="text-muted mb-0">Interactive charts — hover for values, drag to zoom, click legend items to filter.</p></div>
+  <a class="btn btn-outline-primary no-print" href="{{ url_for('reports.export', section=section, start=start, end=end) }}"><i class="bi bi-download"></i> Export CSV</a>
+</div>
+<ul class="nav nav-pills mb-3 no-print flex-wrap">
+  {% for key, label in sections.items() %}<li class="nav-item"><a class="nav-link {{ 'active' if key == section }}" href="{{ url_for('reports.index', section=key, start=start, end=end) }}">{{ label }}</a></li>{% endfor %}
+</ul>
+<form method="get" class="card card-body mb-3 no-print"><input type="hidden" name="section" value="{{ section }}">
+  <div class="row g-2 align-items-end">
+    <div class="col-6 col-md-3"><label class="form-label" for="start">From</label><input class="form-control" type="date" id="start" name="start" value="{{ start }}"></div>
+    <div class="col-6 col-md-3"><label class="form-label" for="end">To</label><input class="form-control" type="date" id="end" name="end" value="{{ end }}"></div>
+    <div class="col-auto"><button class="btn btn-primary">Apply</button> <a class="btn btn-link" href="{{ url_for('reports.index', section=section) }}">All time</a></div>
+    <div class="col-12 small text-muted">Quick range: {% for label, d in preset_links.items() %}<a href="{{ url_for('reports.index', section=section, start=d, end=today) }}">{{ label }}</a>{{ ' · ' if not loop.last }}{% endfor %}</div>
+  </div></form>
+<div class="row g-3 mb-3">{% for label, value in report.stats %}<div class="col-6 col-md-4 col-xl"><div class="card card-body py-2"><div class="small text-muted">{{ label }}</div><div class="h5 mb-0">{{ value }}</div></div></div>{% endfor %}</div>
+<div class="row g-3">
+  {% for title, html in report.charts %}<div class="col-xl-{{ 12 if loop.first and report.charts|length == 1 else 6 }}"><div class="card plot-card h-100"><div class="card-header">{{ title }}</div><div class="card-body p-2">{{ html|safe }}</div></div></div>{% endfor %}
+</div>
+{% if report.table %}<div class="card mt-3"><div class="card-header bg-white fw-semibold">Detail</div><div class="table-responsive">{{ report.table|safe }}</div></div>{% endif %}
+{% endblock %}

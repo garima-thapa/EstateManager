@@ -1,0 +1,36 @@
+{% extends "base.html" %}
+{% from "_macros.html" import kpi, mini %}
+{% block title %}Dashboard{% endblock %}
+{% block head %}<script src="{{ url_for('vendor_plotly') }}"></script>{% endblock %}
+{% block content %}
+<div class="page-header d-flex flex-wrap justify-content-between align-items-center gap-2 mb-3">
+  <div><h1 class="mb-0">{{ 'Agency overview' if g.user.role == 'Admin' else 'My overview' }}</h1><p class="text-muted mb-0">Good to see you, {{ g.user.full_name.split()[0] }}.</p></div>
+  <div class="d-flex gap-2"><a class="btn btn-primary" href="{{ url_for('properties.new') }}"><i class="bi bi-plus-lg"></i> Property</a>
+    <a class="btn btn-outline-primary" href="{{ url_for('visits.new') }}"><i class="bi bi-calendar-plus"></i> Visit</a></div>
+</div>
+{% if new_inquiries %}<div class="alert alert-info py-2"><i class="bi bi-envelope"></i> {{ new_inquiries }} new storefront inquir{{ 'y' if new_inquiries == 1 else 'ies' }}. <a href="{{ url_for('customers.inquiries', status='New') }}">Review</a></div>{% endif %}
+<div class="row g-3 mb-4">
+  {% set cards = [('Total properties', k.total, 'buildings'), ('Available', k.available, 'door-open'), ('Reserved', k.reserved, 'bookmark'), ('Sold', k.sold, 'tag'), ('Rented', k.rented, 'key'),
+    ('Owners', k.owners, 'person-badge'), ('Customers', k.customers, 'people'), ('Upcoming visits', k.visits, 'calendar-check')] %}
+  {% if g.user.role == 'Admin' %}{% set cards = cards + [('Active agents', k.agents, 'person-workspace')] %}{% endif %}
+  {% for label, value, icon in cards %}<div class="col-6 col-md-4 col-xl-3">{{ kpi(label, value, icon) }}</div>{% endfor %}
+  <div class="col-6 col-md-4 col-xl-3">{{ kpi('Payments received', k.payments|money, 'cash-coin') }}</div>
+  <div class="col-6 col-md-4 col-xl-3">{{ kpi('Outstanding balances', k.outstanding|money, 'hourglass-split', True) }}</div>
+  <div class="col-6 col-md-4 col-xl-3">{{ kpi('Total commissions', k.commissions|money, 'percent') }}</div>
+</div>
+<div class="row g-3 mb-4">
+  <div class="col-lg-4"><div class="card plot-card h-100"><div class="card-header">Properties by status</div><div class="card-body p-2">{{ charts.status|safe }}</div></div></div>
+  <div class="col-lg-8"><div class="card plot-card h-100"><div class="card-header">Sales value per month</div><div class="card-body p-2">{{ charts.sales|safe }}</div></div></div>
+  <div class="col-12"><div class="card plot-card"><div class="card-header">Payments collected per month</div><div class="card-body p-2">{{ charts.payments|safe }}</div></div></div>
+</div>
+<div class="row g-3">
+  <div class="col-xl-6">{{ mini('Upcoming visits', visits, [
+      {'h':'Date','k':'visit_date','t':'date'}, {'h':'Time','k':'visit_time'}, {'h':'Customer','k':'customer_name'}, {'h':'Property','k':'property_title'}], 'No visits scheduled.') }}</div>
+  <div class="col-xl-6">{{ mini('Recent bookings', bookings, [
+      {'h':'Date','k':'booking_date','t':'date'}, {'h':'Customer','k':'customer_name'}, {'h':'Property','k':'property_title'}, {'h':'Status','k':'booking_status','t':'badge'}], 'No bookings yet.') }}</div>
+  <div class="col-xl-6">{{ mini('Recent sales', sales, [
+      {'h':'Date','k':'sale_date','t':'date'}, {'h':'Buyer','k':'customer_name'}, {'h':'Property','k':'property_title'}, {'h':'Price','k':'sale_price','t':'money'}, {'h':'Payment','k':'payment_status','t':'badge'}], 'No sales yet.') }}</div>
+  <div class="col-xl-6">{{ mini('Recent rentals', rentals, [
+      {'h':'Start','k':'start_date','t':'date'}, {'h':'Tenant','k':'customer_name'}, {'h':'Property','k':'property_title'}, {'h':'Rent','k':'monthly_rent','t':'money'}, {'h':'Status','k':'rental_status','t':'badge'}], 'No rentals yet.') }}</div>
+</div>
+{% endblock %}

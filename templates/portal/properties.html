@@ -1,0 +1,21 @@
+{% extends "base.html" %}
+{% from "_macros.html" import pager %}
+{% block title %}Browse properties{% endblock %}
+{% block content %}
+<div class="container py-2">
+  <a href="{{ url_for('portal.index') }}" class="small text-decoration-none"><i class="bi bi-arrow-left"></i> My portal</a>
+  <h1 class="mb-3">Available properties</h1>
+  <form class="card card-body mb-3 row g-2 flex-row" method="get">
+    <div class="col-md-4"><input class="form-control" name="q" value="{{ request.args.q }}" placeholder="Location or keyword" aria-label="Search"></div>
+    <div class="col-6 col-md-2"><select class="form-select" name="category" aria-label="Listing"><option value="">Buy or rent</option>{% for c in ['For Sale','For Rent'] %}<option {{ 'selected' if request.args.category == c }}>{{ c }}</option>{% endfor %}</select></div>
+    <div class="col-6 col-md-3"><select class="form-select" name="type" aria-label="Type"><option value="">Any type</option>{% for t in types %}<option {{ 'selected' if request.args.type == t }}>{{ t }}</option>{% endfor %}</select></div>
+    <div class="col-auto"><button class="btn btn-primary">Search</button> <a class="btn btn-link" href="{{ url_for('portal.properties') }}">Reset</a></div></form>
+  <div class="row g-3">
+    {% for p in page.rows %}<div class="col-md-6 col-xl-4"><div class="card listing"><img src="{{ p.image|thumb }}" alt="{{ p.title }}" loading="lazy">
+      <div class="card-body"><div class="price">{{ p.price|money }}{% if p.category == 'For Rent' %}<small class="text-muted fs-6"> /mo</small>{% endif %}</div>
+        <h2 class="h6 mt-1"><a class="stretched-link text-decoration-none text-reset" href="{{ url_for('portal.property_detail', item_id=p.property_id) }}">{{ p.title }}</a></h2>
+        <div class="spec"><span><i class="bi bi-geo-alt"></i> {{ p.location }}</span><span>{{ p.area|num }} sq ft</span><span>{{ p.category }}</span></div></div></div></div>
+    {% else %}<div class="col-12 text-center text-muted py-5">No properties match your search.</div>{% endfor %}
+  </div>{{ pager(page) }}
+</div>
+{% endblock %}

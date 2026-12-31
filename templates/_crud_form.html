@@ -1,0 +1,15 @@
+{% extends "base.html" %}
+{% from "_macros.html" import field %}
+{% block title %}{{ title }}{% endblock %}
+{% block content %}
+<div class="page-header mb-3"><h1>{{ title }}</h1></div>
+<form method="post" {% if multipart %}enctype="multipart/form-data"{% endif %} class="card card-body" style="max-width: 960px">
+  {{ csrf_field() }}
+  {% if hint %}<p class="text-muted">{{ hint }}</p>{% endif %}
+  <div class="row g-3">{% for f in fields %}{{ field(f, values) }}{% endfor %}</div>
+  {% block extra_fields %}{% endblock %}
+  <div class="mt-4 d-flex gap-2"><button class="btn btn-primary"><i class="bi bi-check2"></i> Save</button>
+    <a class="btn btn-outline-secondary" href="{{ cancel_url }}">Cancel</a></div>
+</form>
+{% block after_form %}{% endblock %}
+{% endblock %}

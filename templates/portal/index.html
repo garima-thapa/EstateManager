@@ -1,0 +1,34 @@
+{% extends "base.html" %}
+{% block title %}My portal{% endblock %}
+{% block content %}
+<div class="container py-2">
+  <div class="d-flex flex-wrap justify-content-between align-items-center gap-2 mb-3">
+    <div><h1 class="mb-0">Hello, {{ g.user.full_name.split()[0] }}</h1><p class="text-muted mb-0">Your visits, bookings, purchases, rentals and receipts.</p></div>
+    <a class="btn btn-primary" href="{{ url_for('portal.properties') }}"><i class="bi bi-search"></i> Browse properties</a></div>
+  <ul class="nav nav-tabs mb-3" role="tablist">
+    {% for id, label, n in [('visits','Visits',visits|length),('bookings','Bookings',bookings|length),('purchases','Purchases',sales|length),('rentals','Rentals',rentals|length),('payments','Payments & receipts',payments|length)] %}
+    <li class="nav-item"><button class="nav-link {{ 'active' if loop.first }}" data-bs-toggle="tab" data-bs-target="#{{ id }}" type="button" role="tab">{{ label }} <span class="badge text-bg-light border">{{ n }}</span></button></li>{% endfor %}
+  </ul>
+  <div class="tab-content">
+    <div class="tab-pane fade show active" id="visits"><div class="card"><div class="table-responsive"><table class="table align-middle mb-0">
+      <thead><tr><th>Date</th><th>Time</th><th>Property</th><th>Agent</th><th>Status</th><th></th></tr></thead><tbody>
+      {% for v in visits %}<tr><td>{{ v.visit_date|dt }}</td><td>{{ v.visit_time }}</td><td>{{ v.title }}<div class="small text-muted">{{ v.location }}</div></td><td>{{ v.agent_name }}</td>
+        <td><span class="badge text-bg-{{ v.status|badge }}">{{ v.status }}</span></td>
+        <td class="text-end">{% if v.status == 'Scheduled' %}<form method="post" action="{{ url_for('portal.cancel_visit', item_id=v.visit_id) }}" data-confirm="Cancel this visit?">{{ csrf_field() }}<button class="btn btn-sm btn-outline-warning">Cancel</button></form>{% endif %}</td></tr>
+      {% else %}<tr><td colspan="6" class="text-center text-muted py-4">No visits yet. Pick a property and request one.</td></tr>{% endfor %}</tbody></table></div></div></div>
+    <div class="tab-pane fade" id="bookings"><div class="card"><div class="table-responsive"><table class="table mb-0"><thead><tr><th>Date</th><th>Property</th><th>Amount</th><th>Payment</th><th>Status</th></tr></thead><tbody>
+      {% for b in bookings %}<tr><td>{{ b.booking_date|dt }}</td><td>{{ b.title }}</td><td>{{ b.booking_amount|money }}</td><td><span class="badge text-bg-{{ b.payment_status|badge }}">{{ b.payment_status }}</span></td><td><span class="badge text-bg-{{ b.booking_status|badge }}">{{ b.booking_status }}</span></td></tr>
+      {% else %}<tr><td colspan="5" class="text-center text-muted py-4">No bookings yet.</td></tr>{% endfor %}</tbody></table></div></div></div>
+    <div class="tab-pane fade" id="purchases"><div class="card"><div class="table-responsive"><table class="table mb-0"><thead><tr><th>Date</th><th>Property</th><th>Price</th><th>Paid</th><th>Remaining</th><th>Payment</th></tr></thead><tbody>
+      {% for s in sales if s.sale_status == 'Completed' %}<tr><td>{{ s.sale_date|dt }}</td><td>{{ s.title }}</td><td>{{ s.sale_price|money }}</td><td>{{ s.amount_paid|money }}</td><td>{{ s.remaining_amount|money }}</td><td><span class="badge text-bg-{{ s.payment_status|badge }}">{{ s.payment_status }}</span></td></tr>
+      {% else %}<tr><td colspan="6" class="text-center text-muted py-4">No purchases yet.</td></tr>{% endfor %}</tbody></table></div></div></div>
+    <div class="tab-pane fade" id="rentals"><div class="card"><div class="table-responsive"><table class="table mb-0"><thead><tr><th>Property</th><th>Monthly rent</th><th>Deposit</th><th>Term</th><th>Payment</th><th>Status</th></tr></thead><tbody>
+      {% for r in rentals %}<tr><td>{{ r.title }}</td><td>{{ r.monthly_rent|money }}</td><td>{{ r.security_deposit|money }}</td><td>{{ r.start_date|dt }} → {{ r.end_date|dt }}</td><td><span class="badge text-bg-{{ r.payment_status|badge }}">{{ r.payment_status }}</span></td><td><span class="badge text-bg-{{ r.rental_status|badge }}">{{ r.rental_status }}</span></td></tr>
+      {% else %}<tr><td colspan="6" class="text-center text-muted py-4">No rentals yet.</td></tr>{% endfor %}</tbody></table></div></div></div>
+    <div class="tab-pane fade" id="payments"><div class="card"><div class="table-responsive"><table class="table mb-0"><thead><tr><th>Reference</th><th>Date</th><th>Property</th><th>For</th><th>Amount</th><th>Status</th></tr></thead><tbody>
+      {% for p in payments %}<tr><td><a href="{{ url_for('portal.receipt', item_id=p.payment_id) }}">{{ p.reference_no }}</a></td><td>{{ p.payment_date|dt }}</td><td>{{ p.title }}</td><td>{{ p.transaction_type }}</td><td>{{ p.amount|money }}</td><td><span class="badge text-bg-{{ p.status|badge }}">{{ p.status }}</span></td></tr>
+      {% else %}<tr><td colspan="6" class="text-center text-muted py-4">No payments yet.</td></tr>{% endfor %}</tbody></table></div></div></div>
+  </div>
+</div>
+<script>document.addEventListener("DOMContentLoaded",function(){var h=location.hash.slice(1);if(h){var b=document.querySelector('[data-bs-target="#'+h+'"]');if(b)bootstrap.Tab.getOrCreateInstance(b).show();}});</script>
+{% endblock %}

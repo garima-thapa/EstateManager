@@ -1,0 +1,2 @@
+{% extends "_txn_detail.html" %}
+{% block actions %}<a class="btn btn-outline-primary" href="{{ url_for('bookings.edit', item_id=request.view_args.item_id) }}"><i class="bi bi-pencil"></i> Edit</a>{% endblock %}

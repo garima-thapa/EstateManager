@@ -1,0 +1,16 @@
+{% extends "base.html" %}
+{% from "_macros.html" import mini %}
+{% block title %}{{ o.full_name }}{% endblock %}
+{% block content %}
+<div class="page-header d-flex justify-content-between align-items-start mb-3">
+  <div><a href="{{ url_for('owners.index') }}" class="small text-decoration-none"><i class="bi bi-arrow-left"></i> Owners</a><h1 class="mb-0">{{ o.full_name }}</h1></div>
+  <a class="btn btn-outline-primary" href="{{ url_for('owners.edit', item_id=o.owner_id) }}"><i class="bi bi-pencil"></i> Edit</a></div>
+<div class="row g-3">
+  <div class="col-lg-4"><div class="card card-body"><dl class="kv mb-0"><dt>Phone</dt><dd>{{ o.phone }}</dd><dt>Email</dt><dd>{{ o.email or '—' }}</dd><dt>ID number</dt><dd>{{ o.id_number or '—' }}</dd>
+    <dt>Address</dt><dd>{{ o.address or '—' }}</dd><dt>Registered</dt><dd>{{ o.registration_date|dt }}</dd><dt>Notes</dt><dd class="mb-0">{{ o.notes or '—' }}</dd></dl></div></div>
+  <div class="col-lg-8">
+    {{ mini('Properties owned (' ~ properties|length ~ ')', properties, [{'h':'Title','k':'title','t':'link','ep':'properties.detail','id':'property_id'},{'h':'Type','k':'property_type'},{'h':'Price','k':'price','t':'money'},{'h':'Status','k':'status','t':'badge'}], 'No properties yet.') }}
+    {{ mini('Sales history', sales, [{'h':'Date','k':'sale_date','t':'date'},{'h':'Property','k':'title'},{'h':'Buyer','k':'customer_name'},{'h':'Price','k':'sale_price','t':'money'},{'h':'Payment','k':'payment_status','t':'badge'}], 'No sales.') }}
+    {{ mini('Rental history', rentals, [{'h':'Start','k':'start_date','t':'date'},{'h':'Property','k':'title'},{'h':'Tenant','k':'customer_name'},{'h':'Rent','k':'monthly_rent','t':'money'},{'h':'Status','k':'rental_status','t':'badge'}], 'No rentals.') }}
+  </div></div>
+{% endblock %}

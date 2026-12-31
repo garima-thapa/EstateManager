@@ -1,0 +1,8 @@
+{% extends "_txn_detail.html" %}
+{% block actions %}
+  {% if rental.rental_status == 'Active' %}
+  <a class="btn btn-outline-primary" href="{{ url_for('rentals.edit', item_id=rental.rental_id) }}"><i class="bi bi-pencil"></i> Extend / edit</a>
+  {% for label, val, cls in [('Complete', 'Completed', 'outline-success'), ('Cancel', 'Cancelled', 'outline-warning')] %}
+  <form method="post" action="{{ url_for('rentals.set_status', item_id=rental.rental_id) }}" data-confirm="{{ label }} this rental? The property becomes Available.">{{ csrf_field() }}<input type="hidden" name="value" value="{{ val }}"><button class="btn btn-{{ cls }}">{{ label }}</button></form>{% endfor %}
+  {% endif %}
+{% endblock %}

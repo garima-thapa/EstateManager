@@ -1,0 +1,41 @@
+{% extends "base.html" %}
+{% block title %}{{ p.title }}{% endblock %}
+{% block content %}
+<div class="container py-2">
+  <a href="{{ url_for('public.home') }}" class="text-decoration-none small"><i class="bi bi-arrow-left"></i> All properties</a>
+  <div class="row g-4 mt-1">
+    <div class="col-lg-7">
+      <img id="gallery-main" class="gallery-main" src="{{ (images[0].file_path if images else None)|thumb }}" alt="{{ p.title }}">
+      {% if images|length > 1 %}<div class="gallery-thumbs d-flex gap-2 mt-2 flex-wrap">{% for i in images %}<img src="{{ i.file_path|thumb }}" class="{{ 'active' if loop.first }}" alt="Photo {{ loop.index }}">{% endfor %}</div>{% endif %}
+      <h2 class="h5 mt-4">About this property</h2><p>{{ p.description or 'Contact us for more details.' }}</p>
+    </div>
+    <div class="col-lg-5">
+      <div class="card card-body">
+        <span class="badge text-bg-{{ 'info' if p.category == 'For Rent' else 'primary' }} align-self-start">{{ p.category }}</span>
+        <h1 class="h3 mt-2">{{ p.title }}</h1>
+        <div class="text-muted"><i class="bi bi-geo-alt"></i> {{ p.address or p.location }}</div>
+        <div class="fs-2 fw-bold my-2" style="color:var(--teal-dark)">{{ p.price|money }}{% if p.category == 'For Rent' %}<small class="fs-6 text-muted"> /month</small>{% endif %}</div>
+        <dl class="kv row mb-0"><dt class="col-5">Type</dt><dd class="col-7">{{ p.property_type }}</dd><dt class="col-5">Area</dt><dd class="col-7">{{ p.area|num }} sq ft</dd>
+          {% if p.bedrooms %}<dt class="col-5">Bedrooms</dt><dd class="col-7">{{ p.bedrooms }}</dd><dt class="col-5">Bathrooms</dt><dd class="col-7">{{ p.bathrooms }}</dd>{% endif %}
+          {% if p.floor %}<dt class="col-5">Floor</dt><dd class="col-7">{{ p.floor }}</dd>{% endif %}
+          <dt class="col-5">Listed by</dt><dd class="col-7">{{ p.agent_name }}</dd></dl>
+        {% if g.user and g.user.role == 'Customer' %}
+          <a class="btn btn-primary mt-2" href="{{ url_for('portal.property_detail', item_id=p.property_id) }}"><i class="bi bi-calendar-check"></i> Request a visit or booking</a>
+        {% elif not g.user %}
+          <a class="btn btn-primary mt-2" href="{{ url_for('auth.register') }}">Register to book a visit</a>
+        {% endif %}
+      </div>
+      <div class="card card-body mt-3" id="inquiry">
+        <h2 class="h5">Ask about this property</h2>
+        <form method="post" action="{{ url_for('public.inquire', item_id=p.property_id) }}" class="row g-2">{{ csrf_field() }}
+          <div class="col-6"><label class="form-label" for="i_name">Name</label><input class="form-control" id="i_name" name="name" required value="{{ g.user.full_name if g.user }}"></div>
+          <div class="col-6"><label class="form-label" for="i_phone">Phone</label><input class="form-control" id="i_phone" name="phone" type="tel"></div>
+          <div class="col-12"><label class="form-label" for="i_email">Email</label><input class="form-control" id="i_email" name="email" type="email" required value="{{ g.user.email if g.user }}"></div>
+          <div class="col-12"><label class="form-label" for="i_msg">Message</label><textarea class="form-control" id="i_msg" name="message" rows="3" required>I'm interested in this property. Is it still available?</textarea></div>
+          <div class="col-12"><button class="btn btn-outline-primary">Send inquiry</button></div>
+        </form>
+      </div>
+    </div>
+  </div>
+</div>
+{% endblock %}

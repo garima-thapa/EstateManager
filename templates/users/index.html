@@ -1,0 +1,33 @@
+{% extends "base.html" %}
+{% block title %}Users & approvals{% endblock %}
+{% block content %}
+<div class="page-header mb-3"><h1>Users & approvals</h1><p class="text-muted">Approve new registrations, suspend accounts and reset passwords.</p></div>
+<div class="card mb-4"><div class="card-header bg-white fw-semibold">Pending approvals <span class="badge text-bg-warning">{{ pending|length }}</span></div>
+  {% if pending %}<div class="table-responsive"><table class="table align-middle mb-0"><thead><tr><th>Name</th><th>Username</th><th>Email / phone</th><th>Role</th><th>License</th><th>Registered</th><th class="text-end">Decision</th></tr></thead><tbody>
+  {% for u in pending %}<tr><td>{{ u.full_name }}</td><td>{{ u.username }}</td><td>{{ u.email }}<div class="small text-muted">{{ u.phone }}</div></td>
+    <td><span class="badge text-bg-{{ u.role|badge }}">{{ u.role }}</span></td><td>{{ u.license_no or '—' }}</td><td>{{ u.created_at|dt }}</td>
+    <td class="text-end text-nowrap">
+      <form class="d-inline" method="post" action="{{ url_for('users.approve', item_id=u.user_id) }}">{{ csrf_field() }}<button class="btn btn-sm btn-success"><i class="bi bi-check2"></i> Approve</button></form>
+      <form class="d-inline" method="post" action="{{ url_for('users.reject', item_id=u.user_id) }}" data-confirm="Reject this registration?">{{ csrf_field() }}<button class="btn btn-sm btn-outline-danger"><i class="bi bi-x"></i> Reject</button></form></td></tr>{% endfor %}
+  </tbody></table></div>{% else %}<div class="card-body text-muted">No registrations are waiting. 🎉</div>{% endif %}</div>
+<div class="card mb-4"><div class="card-header bg-white fw-semibold">Password reset requests <span class="badge text-bg-warning">{{ reset_requests|length }}</span></div>
+  {% if reset_requests %}<div class="table-responsive"><table class="table align-middle mb-0"><thead><tr><th>User</th><th>Role</th><th>Requested</th><th class="text-end">Action</th></tr></thead><tbody>
+  {% for r in reset_requests %}<tr><td>{{ r.full_name }}<div class="small text-muted">{{ r.username }} · {{ r.email }}</div></td><td><span class="badge text-bg-{{ r.role|badge }}">{{ r.role }}</span></td><td>{{ r.requested_at|dt }}</td>
+    <td class="text-end text-nowrap">
+      <form class="d-inline" method="post" action="{{ url_for('users.resolve_request', item_id=r.request_id) }}" data-confirm="Generate a temporary password for {{ r.username }}?">{{ csrf_field() }}<button class="btn btn-sm btn-primary"><i class="bi bi-key"></i> Generate temporary password</button></form>
+      <form class="d-inline" method="post" action="{{ url_for('users.dismiss_request', item_id=r.request_id) }}">{{ csrf_field() }}<button class="btn btn-sm btn-outline-secondary">Dismiss</button></form></td></tr>{% endfor %}
+  </tbody></table></div>{% else %}<div class="card-body text-muted">No password reset requests.</div>{% endif %}</div>
+<div class="card"><div class="card-header bg-white fw-semibold">All accounts</div><div class="table-responsive"><table class="table align-middle mb-0">
+  <thead><tr><th>User</th><th>Role</th><th>Status</th><th>Linked profile</th><th>Created</th><th class="text-end">Actions</th></tr></thead><tbody>
+  {% for u in users %}<tr><td>{{ u.full_name }}<div class="small text-muted">{{ u.username }} · {{ u.email }}</div></td>
+    <td><span class="badge text-bg-{{ u.role|badge }}">{{ u.role }}</span></td><td><span class="badge text-bg-{{ u.status|badge }}">{{ u.status }}</span>{% if u.must_change_password %} <span class="badge text-bg-light border">must change pw</span>{% endif %}</td>
+    <td>{% if u.linked_agent_id %}<a href="{{ url_for('agents.detail', item_id=u.linked_agent_id) }}">{{ u.agent_name }}</a>{% elif u.linked_customer_id %}<a href="{{ url_for('customers.detail', item_id=u.linked_customer_id) }}">{{ u.customer_name }}</a>{% else %}—{% endif %}</td>
+    <td>{{ u.created_at|dt }}</td>
+    <td class="text-end text-nowrap">
+      {% if u.user_id != g.user.user_id and u.status in ('Active', 'Suspended') %}
+      <form class="d-inline" method="post" action="{{ url_for('users.set_status', item_id=u.user_id) }}" data-confirm="{{ 'Suspend' if u.status == 'Active' else 'Reactivate' }} {{ u.username }}?">{{ csrf_field() }}
+        <input type="hidden" name="status" value="{{ 'Suspended' if u.status == 'Active' else 'Active' }}">
+        <button class="btn btn-sm btn-outline-{{ 'warning' if u.status == 'Active' else 'success' }}">{{ 'Suspend' if u.status == 'Active' else 'Reactivate' }}</button></form>{% endif %}
+      <form class="d-inline" method="post" action="{{ url_for('users.reset_password', item_id=u.user_id) }}" data-confirm="Generate a temporary password for {{ u.username }}?">{{ csrf_field() }}<button class="btn btn-sm btn-outline-secondary">Reset password</button></form></td></tr>{% endfor %}
+  </tbody></table></div></div>
+{% endblock %}

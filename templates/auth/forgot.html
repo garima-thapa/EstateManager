@@ -1,0 +1,13 @@
+{% extends "base.html" %}
+{% block title %}Forgot password{% endblock %}
+{% block content %}
+<div class="card auth-card"><div class="card-body p-4">
+  <h1 class="h3">Forgot your password?</h1>
+  <p class="text-muted">Enter your username or e-mail. An administrator will be notified and will give you a temporary password. You will be asked to choose a new one when you sign in.</p>
+  <form method="post">{{ csrf_field() }}
+    <div class="mb-3"><label class="form-label" for="identifier">Username or e-mail</label><input class="form-control" id="identifier" name="identifier" required autofocus></div>
+    <button class="btn btn-primary">Send request</button> <a class="btn btn-link" href="{{ url_for('auth.login') }}">Back to sign in</a>
+  </form>
+  <p class="small text-muted mt-3 mb-0">Forgot the administrator password? Use the recovery command described in the README (flask --app app reset-password admin).</p>
+</div></div>
+{% endblock %}

@@ -1,0 +1,69 @@
+{# Form field from a spec dict (see utils.helpers.F). `values` is a dict-like of current values. #}
+{% macro field(f, values) %}
+  {% set v = values.get(f.name) if values else none %}
+  {% if v is none %}{% set v = f.default if f.default is defined else '' %}{% endif %}
+  <div class="col-12 col-md-{{ f.col|default(6) }}">
+    <label class="form-label" for="f_{{ f.name }}">{{ f.label }}{% if f.required %} <span class="text-danger" aria-hidden="true">*</span>{% endif %}</label>
+    {% if f.type == 'select' %}
+      <select class="form-select" id="f_{{ f.name }}" name="{{ f.name }}" {{ 'required' if f.required }} {% if f.fill %}data-fill="{{ f.fill }}"{% endif %}>
+        <option value="">{{ f.blank|default('— Any —' if not f.required else '— Select —') }}</option>
+        {% for o in f.options %}
+          <option value="{{ o[0] }}" {% if o|length > 2 %}data-fill="{{ o[2] }}"{% endif %} {{ 'selected' if v|string == o[0]|string }}>{{ o[1] }}</option>
+        {% endfor %}
+      </select>
+    {% elif f.type == 'textarea' %}
+      <textarea class="form-control" id="f_{{ f.name }}" name="{{ f.name }}" rows="{{ f.rows|default(3) }}">{{ v }}</textarea>
+    {% else %}
+      <input class="form-control" type="{{ f.type }}" id="f_{{ f.name }}" name="{{ f.name }}" value="{{ v if f.type != 'password' else '' }}"
+        {{ 'required' if f.required }} {{ 'readonly' if f.readonly }} {% if f.step %}step="{{ f.step }}"{% endif %}
+        {% if f.min is defined %}min="{{ f.min }}"{% endif %} {% if f.max is defined %}max="{{ f.max }}"{% endif %}
+        {% if f.placeholder %}placeholder="{{ f.placeholder }}"{% endif %}>
+    {% endif %}
+    {% if f.help %}<div class="form-text">{{ f.help }}</div>{% endif %}
+  </div>
+{% endmacro %}
+
+{% macro pager(page) %}
+  {% if page.pages > 1 %}
+  {% set args = request.args.to_dict() %}
+  <nav aria-label="Pagination" class="mt-3 d-flex justify-content-between align-items-center flex-wrap gap-2 no-print">
+    <span class="text-muted small">{{ page.total }} record{{ '' if page.total == 1 else 's' }} · page {{ page.page }} of {{ page.pages }}</span>
+    <ul class="pagination pagination-sm mb-0">
+      {% for n in range(1, page.pages + 1) %}
+        {% if n == 1 or n == page.pages or (n - page.page)|abs <= 2 %}
+          {% set _ = args.update({'page': n}) %}
+          <li class="page-item {{ 'active' if n == page.page }}"><a class="page-link" href="{{ request.path }}?{{ args|urlencode }}">{{ n }}</a></li>
+        {% elif (n - page.page)|abs == 3 %}<li class="page-item disabled"><span class="page-link">…</span></li>{% endif %}
+      {% endfor %}
+    </ul>
+  </nav>
+  {% elif page.total %}<p class="text-muted small mt-3">{{ page.total }} record{{ '' if page.total == 1 else 's' }}</p>{% endif %}
+{% endmacro %}
+
+{# Render one cell of the generic list table. #}
+{% macro cell(c, r) %}
+  {% set v = r[c.k] %}
+  {% if c.t == 'thumb' %}<img class="thumb" src="{{ v|thumb }}" alt="">
+  {% elif c.t == 'link' %}{% if v %}<a href="{{ url_for(c.ep, item_id=r[c.id]) }}">{{ v }}</a>{% else %}—{% endif %}
+  {% elif c.t == 'money' %}{{ v|money if v is not none else '—' }}
+  {% elif c.t == 'percent' %}{{ v }}%
+  {% elif c.t == 'date' %}{{ v|dt }}
+  {% elif c.t == 'badge' %}{% if v %}<span class="badge text-bg-{{ v|badge }}">{{ v }}</span>{% else %}—{% endif %}
+  {% elif c.t == 'area' %}{{ v|num }} sq ft
+  {% elif v is none or v == '' %}—
+  {% elif c.trunc %}{{ v|truncate(c.trunc) }}
+  {% else %}{{ v }}{% endif %}
+{% endmacro %}
+
+{% macro kpi(label, value, icon, warn=False) %}
+  <div class="card kpi {{ 'warn' if warn }}"><div class="icon"><i class="bi bi-{{ icon }}"></i></div>
+    <div><div class="kpi-value">{{ value }}</div><div class="kpi-label">{{ label }}</div></div></div>
+{% endmacro %}
+
+{# Small "related records" table: rows plus (header, key, type, link-endpoint, link-id) specs. #}
+{% macro mini(title, rows, cols, empty='Nothing here yet.') %}
+  <div class="card mb-3"><div class="card-header bg-white fw-semibold">{{ title }}</div>
+    {% if rows %}<div class="table-responsive"><table class="table table-sm mb-0"><thead><tr>{% for c in cols %}<th>{{ c.h }}</th>{% endfor %}</tr></thead>
+      <tbody>{% for r in rows %}<tr>{% for c in cols %}<td>{{ cell(c, r) }}</td>{% endfor %}</tr>{% endfor %}</tbody></table></div>
+    {% else %}<div class="card-body text-muted small">{{ empty }}</div>{% endif %}</div>
+{% endmacro %}

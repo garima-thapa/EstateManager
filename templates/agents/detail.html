@@ -1,0 +1,26 @@
+{% extends "base.html" %}
+{% from "_macros.html" import mini, kpi %}
+{% block title %}{{ a.full_name }}{% endblock %}
+{% block content %}
+<div class="page-header d-flex justify-content-between align-items-start mb-3">
+  <div>{% if g.user.role == 'Admin' %}<a href="{{ url_for('agents.index') }}" class="small text-decoration-none"><i class="bi bi-arrow-left"></i> Agents</a>{% endif %}
+    <h1 class="mb-0">{{ a.full_name }} <span class="badge text-bg-{{ a.status|badge }} fs-6 align-middle">{{ a.status }}</span></h1>
+    <div class="text-muted">{{ a.license_no }} · {{ a.phone }} · {{ a.email }} · {{ a.commission_rate }}% commission</div></div>
+  {% if g.user.role == 'Admin' %}<a class="btn btn-outline-primary" href="{{ url_for('agents.edit', item_id=a.agent_id) }}"><i class="bi bi-pencil"></i> Edit</a>{% endif %}</div>
+<div class="row g-3 mb-3">
+  <div class="col-6 col-lg-3">{{ kpi('Assigned properties', m.properties, 'buildings') }}</div>
+  <div class="col-6 col-lg-3">{{ kpi('Sales closed', m.sales ~ ' · ' ~ (m.sales_value|money), 'tag') }}</div>
+  <div class="col-6 col-lg-3">{{ kpi('Rentals', m.rentals, 'key') }}</div>
+  <div class="col-6 col-lg-3">{{ kpi('Visits done / upcoming', m.visits_done ~ ' / ' ~ m.visits_open, 'calendar-check') }}</div>
+</div>
+<div class="row g-3">
+  <div class="col-lg-6">{{ mini('Assigned properties', properties, [{'h':'Title','k':'title','t':'link','ep':'properties.detail','id':'property_id'},{'h':'Price','k':'price','t':'money'},{'h':'Status','k':'status','t':'badge'}]) }}
+    {{ mini('Customers', customers, [{'h':'Name','k':'full_name','t':'link','ep':'customers.detail','id':'customer_id'},{'h':'Phone','k':'phone'},{'h':'Type','k':'customer_type'}]) }}
+    {{ mini('Visits', visits, [{'h':'Date','k':'visit_date','t':'date'},{'h':'Customer','k':'customer_name'},{'h':'Property','k':'title'},{'h':'Status','k':'status','t':'badge'}]) }}</div>
+  <div class="col-lg-6">
+    {{ mini('Commission summary', totals, [{'h':'Deals','k':'deals'},{'h':'Pending','k':'pending','t':'money'},{'h':'Paid','k':'paid','t':'money'},{'h':'Total','k':'total','t':'money'}], 'No commissions yet.') }}
+    {{ mini('Latest sales', sales, [{'h':'Date','k':'sale_date','t':'date'},{'h':'Property','k':'title'},{'h':'Price','k':'sale_price','t':'money'},{'h':'Status','k':'sale_status','t':'badge'}]) }}
+    {{ mini('Latest rentals', rentals, [{'h':'Start','k':'start_date','t':'date'},{'h':'Property','k':'title'},{'h':'Rent','k':'monthly_rent','t':'money'},{'h':'Status','k':'rental_status','t':'badge'}]) }}
+    {{ mini('Commissions', commissions, [{'h':'Date','k':'created_date','t':'date'},{'h':'Type','k':'transaction_type'},{'h':'Amount','k':'commission_amount','t':'money'},{'h':'Status','k':'status','t':'badge'}]) }}</div>
+</div>
+{% endblock %}

@@ -1,0 +1,27 @@
+{% extends "base.html" %}
+{% block title %}{{ p.title }}{% endblock %}
+{% block content %}
+<div class="container py-2">
+  <a href="{{ url_for('portal.properties') }}" class="small text-decoration-none"><i class="bi bi-arrow-left"></i> All properties</a>
+  <div class="row g-4 mt-1">
+    <div class="col-lg-7">
+      <img id="gallery-main" class="gallery-main" src="{{ (images[0].file_path if images else None)|thumb }}" alt="{{ p.title }}">
+      {% if images|length > 1 %}<div class="gallery-thumbs d-flex gap-2 mt-2 flex-wrap">{% for i in images %}<img src="{{ i.file_path|thumb }}" class="{{ 'active' if loop.first }}" alt="Photo {{ loop.index }}">{% endfor %}</div>{% endif %}
+      <h1 class="h3 mt-3">{{ p.title }}</h1><p class="text-muted"><i class="bi bi-geo-alt"></i> {{ p.address or p.location }}</p><p>{{ p.description }}</p>
+      <div class="spec fs-6"><span>{{ p.area|num }} sq ft</span><span>{{ p.property_type }}</span>{% if p.bedrooms %}<span>{{ p.bedrooms }} bed</span><span>{{ p.bathrooms }} bath</span>{% endif %}<span>Agent: {{ p.agent_name }}</span></div>
+    </div>
+    <div class="col-lg-5">
+      <div class="card card-body mb-3"><div class="fs-2 fw-bold" style="color:var(--teal-dark)">{{ p.price|money }}{% if p.category == 'For Rent' %}<small class="fs-6 text-muted"> /month</small>{% endif %}</div></div>
+      <div class="card card-body mb-3"><h2 class="h5">Request a visit</h2>
+        <form method="post" action="{{ url_for('portal.request_visit', item_id=p.property_id) }}" class="row g-2">{{ csrf_field() }}
+          <div class="col-6"><label class="form-label" for="visit_date">Date</label><input class="form-control" type="date" id="visit_date" name="visit_date" min="{{ today }}" value="{{ today }}" required></div>
+          <div class="col-6"><label class="form-label" for="visit_time">Time</label><input class="form-control" type="time" id="visit_time" name="visit_time" value="10:00" required></div>
+          <div class="col-12"><label class="form-label" for="vnotes">Notes (optional)</label><input class="form-control" id="vnotes" name="notes"></div>
+          <div class="col-12"><button class="btn btn-primary">Request visit</button></div></form></div>
+      <div class="card card-body"><h2 class="h5">Book this property</h2><p class="text-muted small">Reserve it with a booking request. An agent will confirm and explain any deposit.</p>
+        <form method="post" action="{{ url_for('portal.request_booking', item_id=p.property_id) }}">{{ csrf_field() }}
+          <input class="form-control mb-2" name="notes" placeholder="Notes for the agent (optional)" aria-label="Notes"><button class="btn btn-outline-primary">Request booking</button></form></div>
+    </div>
+  </div>
+</div>
+{% endblock %}

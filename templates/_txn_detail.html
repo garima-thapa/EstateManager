@@ -1,0 +1,39 @@
+{% extends "base.html" %}
+{% from "_macros.html" import cell %}
+{% block title %}{{ title }}{% endblock %}
+{% block content %}
+<div class="page-header d-flex flex-wrap justify-content-between align-items-center gap-2 mb-3">
+  <div><a href="{{ back_url }}" class="small text-decoration-none"><i class="bi bi-arrow-left"></i> Back to list</a><h1 class="mb-0">{{ title }}</h1></div>
+  <div class="d-flex gap-2 flex-wrap no-print">
+    {% if can_pay %}<a class="btn btn-primary" href="{{ pay_url }}"><i class="bi bi-cash-coin"></i> Record payment</a>{% endif %}
+    {% block actions %}{% endblock %}
+  </div>
+</div>
+<div class="row g-3">
+  <div class="col-lg-7"><div class="card"><div class="card-body"><dl class="kv row mb-0">
+    {% for f in fields %}
+      <dt class="col-sm-4">{{ f[0] }}</dt>
+      <dd class="col-sm-8">
+        {% if f[2] == 'link' %}<a href="{{ f[3] }}">{{ f[1] }}</a>
+        {% elif f[2] == 'badge' %}<span class="badge text-bg-{{ f[1]|badge }}">{{ f[1] }}</span>
+        {% elif f[2] == 'date' %}{{ f[1]|dt }}
+        {% elif f[2] == 'money' %}{{ f[1]|money }}
+        {% else %}{{ f[1] if f[1] else '—' }}{% endif %}
+      </dd>
+    {% endfor %}
+  </dl></div></div></div>
+  <div class="col-lg-5">
+    <div class="row g-2 mb-3">
+      <div class="col-4"><div class="card card-body py-2"><div class="small text-muted">Total due</div><div class="fw-bold">{{ balance[0]|money }}</div></div></div>
+      <div class="col-4"><div class="card card-body py-2"><div class="small text-muted">Paid</div><div class="fw-bold text-success">{{ balance[1]|money }}</div></div></div>
+      <div class="col-4"><div class="card card-body py-2"><div class="small text-muted">Remaining</div><div class="fw-bold {{ 'text-danger' if balance[2] > 0.004 }}">{{ balance[2]|money }}</div></div></div>
+    </div>
+    <div class="card"><div class="card-header bg-white fw-semibold">Payments</div>
+      {% if payments %}<div class="table-responsive"><table class="table table-sm mb-0"><thead><tr><th>Reference</th><th>Date</th><th>Amount</th><th>Status</th></tr></thead><tbody>
+        {% for p in payments %}<tr><td><a href="{{ url_for('payments.receipt', item_id=p.payment_id) }}">{{ p.reference_no }}</a></td><td>{{ p.payment_date|dt }}</td>
+          <td>{{ p.amount|money }}</td><td><span class="badge text-bg-{{ p.status|badge }}">{{ p.status }}</span></td></tr>{% endfor %}</tbody></table></div>
+      {% else %}<div class="card-body text-muted small">No payments recorded yet.</div>{% endif %}
+    </div>
+  </div>
+</div>
+{% endblock %}

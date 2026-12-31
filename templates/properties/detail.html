@@ -1,0 +1,40 @@
+{% extends "base.html" %}
+{% from "_macros.html" import mini %}
+{% block title %}{{ p.title }}{% endblock %}
+{% block content %}
+<div class="page-header d-flex flex-wrap justify-content-between align-items-start gap-2 mb-3">
+  <div><a href="{{ url_for('properties.index') }}" class="small text-decoration-none"><i class="bi bi-arrow-left"></i> Properties</a>
+    <h1 class="mb-0">{{ p.title }} <span class="badge text-bg-{{ p.status|badge }} fs-6 align-middle">{{ p.status }}</span></h1>
+    <div class="text-muted"><i class="bi bi-geo-alt"></i> {{ p.address or p.location }}</div></div>
+  <div class="d-flex flex-wrap gap-2 no-print">
+    <a class="btn btn-outline-primary" href="{{ url_for('properties.edit', item_id=p.property_id) }}"><i class="bi bi-pencil"></i> Edit</a>
+    {% if p.status == 'Available' %}
+      <a class="btn btn-outline-primary" href="{{ url_for('visits.new', property_id=p.property_id) }}"><i class="bi bi-calendar-plus"></i> Visit</a>
+      <a class="btn btn-outline-primary" href="{{ url_for('bookings.new', property_id=p.property_id) }}"><i class="bi bi-bookmark-plus"></i> Book</a>{% endif %}
+    {% if p.status in ('Available', 'Reserved') %}
+      {% if p.category == 'For Sale' %}<a class="btn btn-primary" href="{{ url_for('sales.new', property_id=p.property_id) }}"><i class="bi bi-tag"></i> Record sale</a>
+      {% else %}<a class="btn btn-primary" href="{{ url_for('rentals.new', property_id=p.property_id) }}"><i class="bi bi-key"></i> Start rental</a>{% endif %}{% endif %}
+    {% if g.user.role == 'Admin' %}<form method="post" action="{{ url_for('properties.delete', item_id=p.property_id) }}" data-confirm="Delete this property and its photos?">{{ csrf_field() }}<button class="btn btn-outline-danger"><i class="bi bi-trash"></i></button></form>{% endif %}
+  </div>
+</div>
+<div class="row g-3">
+  <div class="col-lg-7">
+    <img id="gallery-main" class="gallery-main" src="{{ (images[0].file_path if images else None)|thumb }}" alt="{{ p.title }}">
+    {% if images|length > 1 %}<div class="gallery-thumbs d-flex gap-2 mt-2 flex-wrap">{% for i in images %}<img src="{{ i.file_path|thumb }}" class="{{ 'active' if loop.first }}" alt="Photo {{ loop.index }}">{% endfor %}</div>{% endif %}
+    <div class="card card-body mt-3"><h2 class="h6">Description</h2><p class="mb-0">{{ p.description or 'No description.' }}</p></div>
+  </div>
+  <div class="col-lg-5">
+    <div class="card card-body mb-3"><dl class="kv row mb-0">
+      <dt class="col-5">Price</dt><dd class="col-7 fw-bold">{{ p.price|money }}{% if p.category == 'For Rent' %} /mo{% endif %}</dd>
+      <dt class="col-5">Listing</dt><dd class="col-7">{{ p.category }}</dd><dt class="col-5">Type</dt><dd class="col-7">{{ p.property_type }}</dd>
+      <dt class="col-5">Area</dt><dd class="col-7">{{ p.area|num }} sq ft</dd><dt class="col-5">Bed / bath / floor</dt><dd class="col-7">{{ p.bedrooms }} / {{ p.bathrooms }} / {{ p.floor }}</dd>
+      <dt class="col-5">Listed</dt><dd class="col-7">{{ p.listing_date|dt }}</dd>
+      <dt class="col-5">Owner</dt><dd class="col-7"><a href="{{ url_for('owners.detail', item_id=p.owner_id) }}">{{ p.owner_name }}</a><div class="small text-muted">{{ p.owner_phone }}{% if p.owner_email %} · {{ p.owner_email }}{% endif %}</div></dd>
+      <dt class="col-5">Agent</dt><dd class="col-7">{{ p.agent_name }}</dd></dl></div>
+    {{ mini('Visits', visits, [{'h':'Date','k':'visit_date','t':'date'},{'h':'Customer','k':'customer_name'},{'h':'Status','k':'status','t':'badge'}], 'No visits.') }}
+  </div>
+  <div class="col-lg-6">{{ mini('Bookings', bookings, [{'h':'Date','k':'booking_date','t':'date'},{'h':'Customer','k':'customer_name'},{'h':'Amount','k':'booking_amount','t':'money'},{'h':'Status','k':'booking_status','t':'badge'}], 'No bookings.') }}</div>
+  <div class="col-lg-6">{{ mini('Sales & rentals', sales + rentals, [{'h':'Customer','k':'customer_name'},{'h':'Payment','k':'payment_status','t':'badge'}], 'Not sold or rented yet.') }}</div>
+  <div class="col-12">{{ mini('Recent inquiries', inquiries, [{'h':'Received','k':'created_at','t':'date'},{'h':'Name','k':'name'},{'h':'Email','k':'email'},{'h':'Message','k':'message','trunc':90}], 'No inquiries.') }}</div>
+</div>
+{% endblock %}

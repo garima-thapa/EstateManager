@@ -1,0 +1,34 @@
+{% macro item(endpoint, icon, label, badge=0) %}
+  {% set on = (request.endpoint == endpoint) or (request.blueprint == endpoint.split('.')[0] and endpoint != 'customers.inquiries' and request.endpoint != 'customers.inquiries') %}
+  <a class="nav-link {{ 'active' if on }}" href="{{ url_for(endpoint) }}"{% if on %} aria-current="page"{% endif %}>
+    <i class="bi bi-{{ icon }}"></i> {{ label }}{% if badge %}<span class="badge text-bg-warning ms-auto">{{ badge }}</span>{% endif %}
+  </a>
+{% endmacro %}
+<aside class="sidebar offcanvas-lg offcanvas-start py-3" id="sidebar" tabindex="-1">
+  <div class="offcanvas-header d-lg-none"><span class="brand">Menu</span><button class="btn-close" data-bs-dismiss="offcanvas" aria-label="Close"></button></div>
+  <nav class="nav flex-column">
+    {{ item('dashboard.index', 'speedometer2', 'Dashboard') }}
+    <div class="nav-heading">Portfolio</div>
+    {{ item('properties.index', 'house-door', 'Properties') }}
+    {{ item('owners.index', 'person-badge', 'Owners') }}
+    {{ item('customers.index', 'people', 'Customers') }}
+    {{ item('customers.inquiries', 'envelope', 'Inquiries') }}
+    <div class="nav-heading">Activity</div>
+    {{ item('visits.index', 'calendar-check', 'Visits') }}
+    {{ item('bookings.index', 'bookmark-check', 'Bookings') }}
+    {{ item('sales.index', 'tag', 'Sales') }}
+    {{ item('rentals.index', 'key', 'Rentals') }}
+    <div class="nav-heading">Finance</div>
+    {{ item('payments.index', 'credit-card', 'Payments') }}
+    {{ item('commissions.index', 'cash-stack', 'Commissions') }}
+    {{ item('reports.index', 'bar-chart-line', 'Reports') }}
+    {% if g.user.role == 'Admin' %}
+      <div class="nav-heading">Administration</div>
+      {{ item('agents.index', 'person-workspace', 'Agents') }}
+      {{ item('users.index', 'shield-check', 'Users & approvals', badge=pending_users) }}
+    {% elif g.user.linked_agent_id %}
+      <div class="nav-heading">Account</div>
+      <a class="nav-link" href="{{ url_for('agents.detail', item_id=g.user.linked_agent_id) }}"><i class="bi bi-person-lines-fill"></i> My profile</a>
+    {% endif %}
+  </nav>
+</aside>

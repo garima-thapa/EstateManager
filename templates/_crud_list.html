@@ -1,0 +1,46 @@
+{% extends "base.html" %}
+{% from "_macros.html" import field, pager, cell %}
+{% block title %}{{ title }}{% endblock %}
+{% block content %}
+<div class="page-header d-flex flex-wrap justify-content-between align-items-center gap-2 mb-3">
+  <div><h1 class="mb-0">{{ title }}</h1><p class="text-muted mb-0">{{ subtitle }}</p></div>
+  {% if new_url %}<a href="{{ new_url }}" class="btn btn-primary"><i class="bi bi-plus-lg"></i> {{ new_label or 'New' }}</a>{% endif %}
+</div>
+{% block above %}{% endblock %}
+{% if filters %}
+<form method="get" class="card card-body mb-3 no-print"><div class="row g-2 align-items-end">
+  {% for f in filters %}{{ field(f, request.args) }}{% endfor %}
+  <div class="col-auto"><button class="btn btn-outline-primary"><i class="bi bi-funnel"></i> Filter</button>
+    <a href="{{ request.path }}" class="btn btn-link">Reset</a></div>
+</div></form>
+{% endif %}
+<div class="card"><div class="table-responsive"><table class="table table-hover align-middle mb-0">
+  <thead><tr>{% for c in columns %}<th>{{ c.h }}</th>{% endfor %}<th class="text-end no-print">Actions</th></tr></thead>
+  <tbody>
+  {% for r in page.rows %}
+    <tr>
+      {% for c in columns %}<td>{{ cell(c, r) }}</td>{% endfor %}
+      <td class="text-end text-nowrap no-print">
+        {% if actions.view %}<a class="btn btn-sm btn-outline-secondary" title="View" href="{{ url_for(actions.view, item_id=r[actions.pk]) }}"><i class="bi bi-eye"></i></a>{% endif %}
+        {% for x in actions.extra or [] %}{% if (x.show is not defined or x.show) and r[x.if_k] in x.if_v %}
+          {% if x.method == 'get' %}
+            <a class="btn btn-sm btn-{{ x.cls }}" title="{{ x.label }}" href="{{ url_for(x.ep, **dict(x.args or {}, **{x.id_arg: r[actions.pk]})) }}"><i class="bi bi-{{ x.icon }}"></i></a>
+          {% else %}
+            <form method="post" class="d-inline" action="{{ url_for(x.ep, item_id=r[actions.pk]) }}" {% if x.confirm %}data-confirm="{{ x.confirm }}"{% endif %}>
+              {{ csrf_field() }}{% if x.value %}<input type="hidden" name="value" value="{{ x.value }}">{% endif %}
+              <button class="btn btn-sm btn-{{ x.cls }}" title="{{ x.label }}"><i class="bi bi-{{ x.icon }}"></i></button></form>
+          {% endif %}
+        {% endif %}{% endfor %}
+        {% if actions.can_edit and actions.edit %}<a class="btn btn-sm btn-outline-primary" title="Edit" href="{{ url_for(actions.edit, item_id=r[actions.pk]) }}"><i class="bi bi-pencil"></i></a>{% endif %}
+        {% if actions.can_delete and actions.delete %}
+          <form method="post" class="d-inline" action="{{ url_for(actions.delete, item_id=r[actions.pk]) }}" data-confirm="Delete this record permanently?">{{ csrf_field() }}
+            <button class="btn btn-sm btn-outline-danger" title="Delete"><i class="bi bi-trash"></i></button></form>
+        {% endif %}
+      </td>
+    </tr>
+  {% else %}
+    <tr><td colspan="{{ columns|length + 1 }}" class="text-center text-muted py-5">No records match. {% if new_url %}<a href="{{ new_url }}">Add the first one</a>.{% endif %}</td></tr>
+  {% endfor %}
+  </tbody></table></div></div>
+{{ pager(page) }}
+{% endblock %}
